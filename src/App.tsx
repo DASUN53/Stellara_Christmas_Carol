@@ -44,7 +44,6 @@ export default function App() {
   const smoothedProgressRef = useRef<number>(0);
   const giftOpenedRef = useRef<boolean>(false);
   const hasPrimedRef = useRef<boolean>(false);
-  const musicAutoStartedRef = useRef<boolean>(false);
 
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [giftOpened, setGiftOpened] = useState<boolean>(false);
@@ -53,7 +52,7 @@ export default function App() {
 
   const { videoSrc, loadProgress, isReady, markReady } =
     usePreloadedVideo(VIDEO_PATH);
-  const { isPlaying: musicPlaying, startMusic, toggleMusic } = useAmbientMusic();
+  const { isPlaying: musicPlaying, toggleMusic } = useAmbientMusic();
 
   const primeVideoForScrubbing = useCallback(() => {
     if (hasPrimedRef.current) return;
@@ -74,33 +73,20 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (isReady && !musicAutoStartedRef.current) {
-      musicAutoStartedRef.current = true;
-      startMusic();
-    }
-  }, [isReady, startMusic]);
-
-  useEffect(() => {
-    const handleFirstGesture = (e: Event) => {
-      primeVideoForScrubbing();
-      if ((e.target as HTMLElement | null)?.closest('.music-toggle')) return;
-      startMusic();
-    };
-
-    window.addEventListener('touchstart', handleFirstGesture, {
+    window.addEventListener('touchstart', primeVideoForScrubbing, {
       once: true,
       passive: true,
     });
-    window.addEventListener('pointerdown', handleFirstGesture, {
+    window.addEventListener('pointerdown', primeVideoForScrubbing, {
       once: true,
       passive: true,
     });
 
     return () => {
-      window.removeEventListener('touchstart', handleFirstGesture);
-      window.removeEventListener('pointerdown', handleFirstGesture);
+      window.removeEventListener('touchstart', primeVideoForScrubbing);
+      window.removeEventListener('pointerdown', primeVideoForScrubbing);
     };
-  }, [primeVideoForScrubbing, startMusic]);
+  }, [primeVideoForScrubbing]);
 
   // GSAP ScrollTrigger + delta-time rAF unified smoothing for video & overlays
   useEffect(() => {

@@ -89,34 +89,6 @@
   color: rgba(220, 232, 248, 0.6);
 }
 
-.loading-screen--ready {
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.loading-enter-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  margin-top: 2px;
-}
-
-.loading-tap-prompt {
-  display: inline-block;
-  padding: 10px 24px;
-  border-radius: 999px;
-  border: 1px solid rgba(230, 209, 141, 0.45);
-  background: rgba(17, 29, 58, 0.62);
-  font-family: var(--font-sans);
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--champagne-gold);
-  box-shadow: 0 0 24px rgba(230, 209, 141, 0.16);
-}
-
 @keyframes starPulse {
 
   0%,

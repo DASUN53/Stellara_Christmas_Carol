@@ -3,8 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 const AUDIO_SRC = '/audio/christmas-afterglow.m4a';
 
 /**
- * Plays the background Christmas music track.
- * Starts cleanly on the user's "Tap to enter" gesture and can be toggled anytime.
+ * Plays the background Christmas music track on user toggle.
+ * Never auto-plays; loops smoothly when enabled.
  */
 export function useAmbientMusic() {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -13,7 +13,7 @@ export function useAmbientMusic() {
   useEffect(() => {
     const audio = new Audio(AUDIO_SRC);
     audio.loop = true;
-    audio.preload = 'auto';
+    audio.preload = 'metadata';
     audio.volume = 0.65;
     audioRef.current = audio;
 
@@ -24,20 +24,6 @@ export function useAmbientMusic() {
     };
   }, []);
 
-  const startMusic = useCallback(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-
-    const playPromise = audio.play();
-    if (playPromise && typeof playPromise.then === 'function') {
-      playPromise
-        .then(() => setIsPlaying(true))
-        .catch(() => setIsPlaying(false));
-    } else {
-      setIsPlaying(true);
-    }
-  }, []);
-
   const toggleMusic = useCallback(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -46,9 +32,16 @@ export function useAmbientMusic() {
       audio.pause();
       setIsPlaying(false);
     } else {
-      startMusic();
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => setIsPlaying(true))
+          .catch(() => setIsPlaying(false));
+      } else {
+        setIsPlaying(true);
+      }
     }
-  }, [isPlaying, startMusic]);
+  }, [isPlaying]);
 
-  return { isPlaying, startMusic, toggleMusic };
+  return { isPlaying, toggleMusic };
 }
