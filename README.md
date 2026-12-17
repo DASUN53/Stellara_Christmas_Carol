@@ -1,16 +1,29 @@
-# React + Vite
+# 🎄 STELLARA — A Christmas Afterglow ✨
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**The Magic of Christmas Never Fades.**
 
-Currently, two official plugins are available:
+STELLARA is a cinematic and interactive Christmas website designed to create a magical digital experience for a university Christmas Carol event.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Beginning with a beautiful Christmas greeting, visitors are invited to discover an interactive gift box that opens into a magical galaxy, revealing the theme and details of the upcoming Christmas Carol celebration.
 
-## React Compiler
+With immersive animations, elegant visuals, festive music, and a storytelling-based design, STELLARA brings the spirit of Christmas to life through an unforgettable web experience.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### ✨ Highlights
+- 🎄 Immersive Christmas greeting experience
+- 🎁 Interactive gift-opening animation
+- 🌌 Cinematic galaxy and star effects
+- ⭐ Animated STELLARA theme reveal
+- 🎶 Festive background music
+- 🎤 Christmas Carol event announcement
+- 📱 Fully responsive, mobile-first design
+- ✨ Smooth scrolling and cinematic transitions
 
-## Expanding the Oxlint configuration
+### 🛠️ Technologies
+React · TypeScript · Vite · Tailwind CSS · GSAP · Framer Motion
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+### 🎯 Purpose
+Created to share the Christmas spirit, build excitement, and introduce the upcoming university Christmas Carol event through a creative QR-code-accessible website.
+
+**STELLARA — A Christmas Afterglow**
+
+*Christmas may be over, but the magic is still alive.*
