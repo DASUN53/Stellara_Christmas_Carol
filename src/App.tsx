@@ -4,8 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { usePreloadedVideo } from './hooks/usePreloadedVideo';
 import { useAmbientMusic } from './hooks/useAmbientMusic';
 import LoadingScreen from './components/LoadingScreen';
-import StarlightCanvas, { type TapBurst } from './components/StarlightCanvas';
-import InteractiveTreeLayer from './components/InteractiveTreeLayer';
+import StarlightCanvas from './components/StarlightCanvas';
 import ChristmasGreeting from './components/ChristmasGreeting';
 import InteractiveGiftBox from './components/InteractiveGiftBox';
 import AfterglowAndReveal from './components/AfterglowAndReveal';
@@ -48,7 +47,6 @@ export default function App() {
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [giftOpened, setGiftOpened] = useState<boolean>(false);
   const [burstSignal, setBurstSignal] = useState<number>(0);
-  const [tapBurst, setTapBurst] = useState<TapBurst | null>(null);
 
   const { videoSrc, loadProgress, isReady, markReady } =
     usePreloadedVideo(VIDEO_PATH);
@@ -189,18 +187,6 @@ export default function App() {
     });
   };
 
-  const handleTreeTouch = useCallback(
-    (clientX: number, clientY: number, isStar: boolean) => {
-      setTapBurst({
-        x: clientX,
-        y: clientY,
-        id: Date.now() + Math.random(),
-        isStar,
-      });
-    },
-    []
-  );
-
   // Video opacity dims smoothly during pure galaxy act while remaining vivid for tree, gift & concert stage
   const videoLayerOpacity =
     scrollProgress < 0.44
@@ -257,13 +243,6 @@ export default function App() {
           <StarlightCanvas
             scrollProgressRef={scrollProgressRef}
             burstSignal={burstSignal}
-            tapBurst={tapBurst}
-          />
-
-          {/* Interactive 3D Deformable Christmas Tree (Opening Scene) */}
-          <InteractiveTreeLayer
-            progress={scrollProgress}
-            onTreeTouch={handleTreeTouch}
           />
 
           {/* Act 1: Christmas Greeting */}
