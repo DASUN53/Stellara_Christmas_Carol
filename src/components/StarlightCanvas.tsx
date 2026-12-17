@@ -1,8 +1,16 @@
 import { useEffect, useRef, type MutableRefObject } from 'react';
 
+export interface TapBurst {
+  x: number;
+  y: number;
+  id: number;
+  isStar?: boolean;
+}
+
 interface StarlightCanvasProps {
   scrollProgressRef: MutableRefObject<number>;
   burstSignal: number;
+  tapBurst?: TapBurst | null;
 }
 
 interface Snowflake {
@@ -37,10 +45,32 @@ interface BurstParticle {
 export default function StarlightCanvas({
   scrollProgressRef,
   burstSignal,
+  tapBurst,
 }: StarlightCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const burstQueueRef = useRef<BurstParticle[]>([]);
   const lastBurstRef = useRef<number>(0);
+  const lastTapBurstRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (tapBurst && tapBurst.id !== lastTapBurstRef.current) {
+      lastTapBurstRef.current = tapBurst.id;
+      const count = tapBurst.isStar ? 34 : 22;
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * (tapBurst.isStar ? 3.8 : 2.6) + 0.8;
+        burstQueueRef.current.push({
+          x: tapBurst.x,
+          y: tapBurst.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed + 0.35,
+          r: Math.random() * 2.1 + 0.8,
+          life: 0,
+          maxLife: Math.random() * 40 + 30,
+        });
+      }
+    }
+  }, [tapBurst]);
 
   useEffect(() => {
     if (burstSignal > 0 && burstSignal !== lastBurstRef.current) {

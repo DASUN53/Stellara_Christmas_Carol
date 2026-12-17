@@ -4,7 +4,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { usePreloadedVideo } from './hooks/usePreloadedVideo';
 import { useAmbientMusic } from './hooks/useAmbientMusic';
 import LoadingScreen from './components/LoadingScreen';
-import StarlightCanvas from './components/StarlightCanvas';
+import StarlightCanvas, { type TapBurst } from './components/StarlightCanvas';
+import InteractiveTreeLayer from './components/InteractiveTreeLayer';
 import ChristmasGreeting from './components/ChristmasGreeting';
 import InteractiveGiftBox from './components/InteractiveGiftBox';
 import AfterglowAndReveal from './components/AfterglowAndReveal';
@@ -47,10 +48,12 @@ export default function App() {
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [giftOpened, setGiftOpened] = useState<boolean>(false);
   const [burstSignal, setBurstSignal] = useState<number>(0);
+  const [tapBurst, setTapBurst] = useState<TapBurst | null>(null);
+  const [hasEntered, setHasEntered] = useState<boolean>(false);
 
   const { videoSrc, loadProgress, isReady, markReady } =
     usePreloadedVideo(VIDEO_PATH);
-  const { isPlaying: musicPlaying, toggleMusic } = useAmbientMusic();
+  const { isPlaying: musicPlaying, startMusic, toggleMusic } = useAmbientMusic();
 
   const primeVideoForScrubbing = useCallback(() => {
     if (hasPrimedRef.current) return;
@@ -187,6 +190,25 @@ export default function App() {
     });
   };
 
+  const handleEnterExperience = useCallback(() => {
+    if (!isReady || hasEntered) return;
+    primeVideoForScrubbing();
+    startMusic();
+    setHasEntered(true);
+  }, [isReady, hasEntered, primeVideoForScrubbing, startMusic]);
+
+  const handleTreeTouch = useCallback(
+    (clientX: number, clientY: number, isStar: boolean) => {
+      setTapBurst({
+        x: clientX,
+        y: clientY,
+        id: Date.now() + Math.random(),
+        isStar,
+      });
+    },
+    []
+  );
+
   // Video opacity dims smoothly during pure galaxy act while remaining vivid for tree, gift & concert stage
   const videoLayerOpacity =
     scrollProgress < 0.44
@@ -199,7 +221,12 @@ export default function App() {
 
   return (
     <main className="app-shell">
-      <LoadingScreen isVisible={!isReady} progress={loadProgress} />
+      <LoadingScreen
+        isVisible={!hasEntered}
+        isLoaded={isReady}
+        progress={loadProgress}
+        onEnter={handleEnterExperience}
+      />
 
       <div ref={containerRef} className="cinematic-scroll-track">
         <div className="cinematic-pinned-stage">
@@ -243,6 +270,13 @@ export default function App() {
           <StarlightCanvas
             scrollProgressRef={scrollProgressRef}
             burstSignal={burstSignal}
+            tapBurst={tapBurst}
+          />
+
+          {/* Interactive 3D Deformable Christmas Tree (Opening Scene) */}
+          <InteractiveTreeLayer
+            progress={scrollProgress}
+            onTreeTouch={handleTreeTouch}
           />
 
           {/* Act 1: Christmas Greeting */}
