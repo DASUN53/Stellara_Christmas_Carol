@@ -44,12 +44,12 @@ export default function App() {
   const smoothedProgressRef = useRef<number>(0);
   const giftOpenedRef = useRef<boolean>(false);
   const hasPrimedRef = useRef<boolean>(false);
+  const musicAutoStartedRef = useRef<boolean>(false);
 
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [giftOpened, setGiftOpened] = useState<boolean>(false);
   const [burstSignal, setBurstSignal] = useState<number>(0);
   const [tapBurst, setTapBurst] = useState<TapBurst | null>(null);
-  const [hasEntered, setHasEntered] = useState<boolean>(false);
 
   const { videoSrc, loadProgress, isReady, markReady } =
     usePreloadedVideo(VIDEO_PATH);
@@ -74,20 +74,33 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    window.addEventListener('touchstart', primeVideoForScrubbing, {
+    if (isReady && !musicAutoStartedRef.current) {
+      musicAutoStartedRef.current = true;
+      startMusic();
+    }
+  }, [isReady, startMusic]);
+
+  useEffect(() => {
+    const handleFirstGesture = (e: Event) => {
+      primeVideoForScrubbing();
+      if ((e.target as HTMLElement | null)?.closest('.music-toggle')) return;
+      startMusic();
+    };
+
+    window.addEventListener('touchstart', handleFirstGesture, {
       once: true,
       passive: true,
     });
-    window.addEventListener('pointerdown', primeVideoForScrubbing, {
+    window.addEventListener('pointerdown', handleFirstGesture, {
       once: true,
       passive: true,
     });
 
     return () => {
-      window.removeEventListener('touchstart', primeVideoForScrubbing);
-      window.removeEventListener('pointerdown', primeVideoForScrubbing);
+      window.removeEventListener('touchstart', handleFirstGesture);
+      window.removeEventListener('pointerdown', handleFirstGesture);
     };
-  }, [primeVideoForScrubbing]);
+  }, [primeVideoForScrubbing, startMusic]);
 
   // GSAP ScrollTrigger + delta-time rAF unified smoothing for video & overlays
   useEffect(() => {
@@ -190,13 +203,6 @@ export default function App() {
     });
   };
 
-  const handleEnterExperience = useCallback(() => {
-    if (!isReady || hasEntered) return;
-    primeVideoForScrubbing();
-    startMusic();
-    setHasEntered(true);
-  }, [isReady, hasEntered, primeVideoForScrubbing, startMusic]);
-
   const handleTreeTouch = useCallback(
     (clientX: number, clientY: number, isStar: boolean) => {
       setTapBurst({
@@ -221,12 +227,7 @@ export default function App() {
 
   return (
     <main className="app-shell">
-      <LoadingScreen
-        isVisible={!hasEntered}
-        isLoaded={isReady}
-        progress={loadProgress}
-        onEnter={handleEnterExperience}
-      />
+      <LoadingScreen isVisible={!isReady} progress={loadProgress} />
 
       <div ref={containerRef} className="cinematic-scroll-track">
         <div className="cinematic-pinned-stage">
