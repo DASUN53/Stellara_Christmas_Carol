@@ -50,7 +50,7 @@ export default function App() {
 
   const { videoSrc, loadProgress, isReady, markReady } =
     usePreloadedVideo(VIDEO_PATH);
-  const { isPlaying: musicPlaying, toggleMusic } = useAmbientMusic();
+  const { isPlaying: musicPlaying, toggleMusic } = useAmbientMusic(isReady);
 
   const primeVideoForScrubbing = useCallback(() => {
     if (hasPrimedRef.current) return;
@@ -166,14 +166,33 @@ export default function App() {
   const videoReadyCalledRef = useRef<boolean>(false);
 
   const handleVideoReady = () => {
-    if (videoReadyCalledRef.current) return;
-    videoReadyCalledRef.current = true;
     const vid = videoRef.current;
-    if (vid) {
-      vid.pause();
-      vid.currentTime = 0;
+    if (vid && !videoReadyCalledRef.current) {
+      videoReadyCalledRef.current = true;
+      // Nudge currentTime slightly above 0 so mobile Safari/Chrome paints frame 0
+      if (vid.currentTime === 0) {
+        vid.currentTime = 0.01;
+      }
+      const p = vid.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          vid.pause();
+          vid.currentTime = 0.01;
+        }).catch(() => {
+          vid.pause();
+        });
+      }
     }
     markReady();
+  };
+
+  const handleVideoPlaying = () => {
+    const vid = videoRef.current;
+    if (vid && !hasPrimedRef.current) {
+      hasPrimedRef.current = true;
+      vid.pause();
+      vid.currentTime = 0.01;
+    }
   };
 
   const handleOpenGift = () => {
@@ -233,11 +252,13 @@ export default function App() {
                 className="hero-video"
                 src={videoSrc}
                 muted
+                autoPlay
                 playsInline
                 preload="auto"
                 onLoadedMetadata={handleVideoReady}
                 onLoadedData={handleVideoReady}
                 onCanPlay={handleVideoReady}
+                onPlaying={handleVideoPlaying}
               />
             )}
           </div>
