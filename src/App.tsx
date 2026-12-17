@@ -163,7 +163,11 @@ export default function App() {
     };
   }, [isReady]);
 
-  const handleVideoLoadedData = () => {
+  const videoReadyCalledRef = useRef<boolean>(false);
+
+  const handleVideoReady = () => {
+    if (videoReadyCalledRef.current) return;
+    videoReadyCalledRef.current = true;
     const vid = videoRef.current;
     if (vid) {
       vid.pause();
@@ -231,7 +235,9 @@ export default function App() {
                 muted
                 playsInline
                 preload="auto"
-                onLoadedData={handleVideoLoadedData}
+                onLoadedMetadata={handleVideoReady}
+                onLoadedData={handleVideoReady}
+                onCanPlay={handleVideoReady}
               />
             )}
           </div>

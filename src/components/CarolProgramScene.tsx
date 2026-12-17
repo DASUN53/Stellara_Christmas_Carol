@@ -37,9 +37,18 @@ export default function CarolProgramScene({
         </div>
 
         <div className="coming-soon-line">
-          <Sparkles size={22} strokeWidth={1.8} />
-          <span>Coming Soon</span>
-          <Sparkles size={22} strokeWidth={1.8} />
+          <Sparkles size={22} strokeWidth={1.7} />
+          <span className="coming-soon-stacked">
+            <span>Coming</span>
+            <span>Soon</span>
+          </span>
+          <Sparkles size={22} strokeWidth={1.7} />
+        </div>
+
+        <div className="see-you-january">
+          <span className="see-you-line" aria-hidden="true" />
+          <span className="see-you-text">See You in January</span>
+          <span className="see-you-line" aria-hidden="true" />
         </div>
       </div>
 

@@ -224,9 +224,9 @@
   height: 40px;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid rgba(230, 209, 141, 0.3);
+  border: 1px solid rgba(230, 209, 141, 0.5);
   background: rgba(8, 13, 32, 0.62);
-  color: var(--starlight);
+  color: var(--champagne-gold);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   cursor: pointer;
@@ -715,12 +715,20 @@
 
 .program-brand-title {
   font-family: var(--font-display);
-  font-size: clamp(1.3rem, 4.4vw, 1.85rem);
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  color: var(--champagne-gold);
-  text-shadow: 0 0 18px rgba(230, 209, 141, 0.4);
-  margin-left: 0.24em;
+  font-size: clamp(1.75rem, 6vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  background: linear-gradient(
+    180deg,
+    #fff7d6 0%,
+    #f6d476 52%,
+    #c59b42 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(246, 212, 118, 0.72));
+  margin-left: 0.22em;
 }
 
 .program-brand-sub {
@@ -749,23 +757,67 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 20px;
   font-family: var(--font-display);
-  font-size: clamp(2.35rem, 8.8vw, 4.1rem);
+  font-size: clamp(2.25rem, 8.2vw, 3.6rem);
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ivory);
   text-shadow:
-    0 0 32px rgba(230, 209, 141, 0.6),
+    0 0 32px rgba(230, 209, 141, 0.55),
     0 4px 22px rgba(8, 13, 32, 0.95);
   margin: 4px 0;
+}
+
+.coming-soon-stacked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .coming-soon-line svg {
   color: var(--champagne-gold);
   flex-shrink: 0;
+}
+
+.see-you-january {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.see-you-line {
+  width: clamp(28px, 8vw, 52px);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(230, 209, 141, 0.78),
+    rgba(230, 209, 141, 0.78)
+  );
+}
+
+.see-you-line:last-child {
+  background: linear-gradient(
+    90deg,
+    rgba(230, 209, 141, 0.78),
+    rgba(230, 209, 141, 0.78),
+    transparent
+  );
+}
+
+.see-you-text {
+  font-family: var(--font-display);
+  font-size: clamp(0.76rem, 2.6vw, 0.94rem);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--champagne-gold);
+  text-shadow: 0 2px 12px rgba(8, 13, 32, 0.95);
 }
 
 .program-headline {

@@ -16,7 +16,7 @@ export default function LoadingScreen({
           className="loading-screen"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
           aria-live="polite"
         >
           <div className="loading-glow" />

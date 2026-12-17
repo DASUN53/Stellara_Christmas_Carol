@@ -113,6 +113,14 @@ export function usePreloadedVideo(src: string): PreloadedVideoState {
     };
   }, [src]);
 
+  useEffect(() => {
+    if (!videoSrc || videoLoaded) return;
+    const fallback = window.setTimeout(() => {
+      setVideoLoaded(true);
+    }, 1500);
+    return () => window.clearTimeout(fallback);
+  }, [videoSrc, videoLoaded]);
+
   return {
     videoSrc,
     loadProgress: displayProgress,
