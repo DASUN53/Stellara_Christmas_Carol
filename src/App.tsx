@@ -15,7 +15,7 @@ import './App.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const VIDEO_PATH = '/videos/christmas-carol.mp4';
+const VIDEO_PATH = '/videos/christmas-carol.mp4#t=0.01';
 
 /**
  * Maps overall scroll progress (0..1) to video progress (0..1)
@@ -42,6 +42,7 @@ export default function App() {
   const targetProgressRef = useRef<number>(0);
   const smoothedProgressRef = useRef<number>(0);
   const giftOpenedRef = useRef<boolean>(false);
+  const unlockedMobileScrubRef = useRef<boolean>(false);
 
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [giftOpened, setGiftOpened] = useState<boolean>(false);
@@ -55,6 +56,39 @@ export default function App() {
     updateBufferedProgress,
   } = usePreloadedVideo(VIDEO_PATH);
   const { isPlaying: musicPlaying, toggleMusic } = useAmbientMusic(isReady);
+
+  // Silently unlock iOS AVPlayer scrubbing on first touch without letting video auto-play
+  useEffect(() => {
+    const unlockVideo = () => {
+      if (unlockedMobileScrubRef.current) return;
+      const vid = videoRef.current;
+      if (!vid) return;
+      unlockedMobileScrubRef.current = true;
+
+      const p = vid.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          vid.pause();
+          if (vid.duration && !Number.isNaN(vid.duration)) {
+            const mapped = mapScrollToVideoProgress(smoothedProgressRef.current);
+            vid.currentTime = Math.max(
+              0.01,
+              mapped * Math.max(0.01, vid.duration - 0.04)
+            );
+          }
+        }).catch(() => {
+          // Ignore if blocked; currentTime seeking still runs
+        });
+      }
+    };
+
+    window.addEventListener('touchstart', unlockVideo, { once: true, passive: true });
+    window.addEventListener('pointerdown', unlockVideo, { once: true, passive: true });
+    return () => {
+      window.removeEventListener('touchstart', unlockVideo);
+      window.removeEventListener('pointerdown', unlockVideo);
+    };
+  }, []);
 
   // GSAP ScrollTrigger + delta-time rAF unified smoothing for video & overlays
   useEffect(() => {
