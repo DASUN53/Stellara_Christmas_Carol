@@ -47,8 +47,13 @@ export default function App() {
   const [giftOpened, setGiftOpened] = useState<boolean>(false);
   const [burstSignal, setBurstSignal] = useState<number>(0);
 
-  const { videoSrc, loadProgress, isReady, markReady } =
-    usePreloadedVideo(VIDEO_PATH);
+  const {
+    videoSrc,
+    loadProgress,
+    isReady,
+    markReady,
+    updateBufferedProgress,
+  } = usePreloadedVideo(VIDEO_PATH);
   const { isPlaying: musicPlaying, toggleMusic } = useAmbientMusic(isReady);
 
   // GSAP ScrollTrigger + delta-time rAF unified smoothing for video & overlays
@@ -137,6 +142,15 @@ export default function App() {
 
   const videoReadyCalledRef = useRef<boolean>(false);
 
+  const handleVideoProgress = () => {
+    const vid = videoRef.current;
+    if (!vid || !vid.duration || Number.isNaN(vid.duration)) return;
+    if (vid.buffered.length > 0) {
+      const bufferedEnd = vid.buffered.end(vid.buffered.length - 1);
+      updateBufferedProgress(bufferedEnd / vid.duration);
+    }
+  };
+
   const handleVideoReady = () => {
     const vid = videoRef.current;
     if (vid && !videoReadyCalledRef.current) {
@@ -217,9 +231,11 @@ export default function App() {
                 tabIndex={-1}
                 aria-hidden="true"
                 preload="auto"
+                onProgress={handleVideoProgress}
                 onLoadedMetadata={handleVideoReady}
                 onLoadedData={handleVideoReady}
                 onCanPlay={handleVideoReady}
+                onCanPlayThrough={handleVideoReady}
               />
             )}
           </div>
