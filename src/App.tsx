@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { usePreloadedVideo } from './hooks/usePreloadedVideo';
@@ -42,7 +42,6 @@ export default function App() {
   const targetProgressRef = useRef<number>(0);
   const smoothedProgressRef = useRef<number>(0);
   const giftOpenedRef = useRef<boolean>(false);
-  const hasPrimedRef = useRef<boolean>(false);
 
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [giftOpened, setGiftOpened] = useState<boolean>(false);
@@ -51,40 +50,6 @@ export default function App() {
   const { videoSrc, loadProgress, isReady, markReady } =
     usePreloadedVideo(VIDEO_PATH);
   const { isPlaying: musicPlaying, toggleMusic } = useAmbientMusic(isReady);
-
-  const primeVideoForScrubbing = useCallback(() => {
-    if (hasPrimedRef.current) return;
-    const vid = videoRef.current;
-    if (!vid) return;
-    hasPrimedRef.current = true;
-
-    const playPromise = vid.play();
-    if (playPromise && typeof playPromise.then === 'function') {
-      playPromise
-        .then(() => {
-          vid.pause();
-        })
-        .catch(() => {
-          // Ignore autoplay restriction; scroll scrubbing still works
-        });
-    }
-  }, []);
-
-  useEffect(() => {
-    window.addEventListener('touchstart', primeVideoForScrubbing, {
-      once: true,
-      passive: true,
-    });
-    window.addEventListener('pointerdown', primeVideoForScrubbing, {
-      once: true,
-      passive: true,
-    });
-
-    return () => {
-      window.removeEventListener('touchstart', primeVideoForScrubbing);
-      window.removeEventListener('pointerdown', primeVideoForScrubbing);
-    };
-  }, [primeVideoForScrubbing]);
 
   // GSAP ScrollTrigger + delta-time rAF unified smoothing for video & overlays
   useEffect(() => {
@@ -105,6 +70,7 @@ export default function App() {
           targetProgressRef.current = self.progress;
         },
       });
+      ScrollTrigger.refresh();
     }, containerRef);
 
     const syncLoop = (now: number) => {
@@ -139,8 +105,14 @@ export default function App() {
       const ambient = ambientVideoRef.current;
 
       if (vid && vid.readyState >= 2 && vid.duration && !Number.isNaN(vid.duration)) {
+        if (!vid.paused) vid.pause();
+        if (ambient && !ambient.paused) ambient.pause();
+
         const mapped = mapScrollToVideoProgress(nextP);
-        const targetVideoTime = mapped * Math.max(0, vid.duration - 0.04);
+        const targetVideoTime = Math.max(
+          0.01,
+          mapped * Math.max(0.01, vid.duration - 0.04)
+        );
 
         // Avoid queuing seeks while decoder is still busy on mobile
         if (!vid.seeking && Math.abs(targetVideoTime - lastVideoTime) > 0.003) {
