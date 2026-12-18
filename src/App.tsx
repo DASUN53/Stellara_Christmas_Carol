@@ -169,30 +169,13 @@ export default function App() {
     const vid = videoRef.current;
     if (vid && !videoReadyCalledRef.current) {
       videoReadyCalledRef.current = true;
-      // Nudge currentTime slightly above 0 so mobile Safari/Chrome paints frame 0
+      // Nudge currentTime slightly above 0 so iOS/Android paints frame 0 without triggering autoplay UI
       if (vid.currentTime === 0) {
         vid.currentTime = 0.01;
       }
-      const p = vid.play();
-      if (p && typeof p.then === 'function') {
-        p.then(() => {
-          vid.pause();
-          vid.currentTime = 0.01;
-        }).catch(() => {
-          vid.pause();
-        });
-      }
+      vid.pause();
     }
     markReady();
-  };
-
-  const handleVideoPlaying = () => {
-    const vid = videoRef.current;
-    if (vid && !hasPrimedRef.current) {
-      hasPrimedRef.current = true;
-      vid.pause();
-      vid.currentTime = 0.01;
-    }
   };
 
   const handleOpenGift = () => {
@@ -234,6 +217,9 @@ export default function App() {
               src={videoSrc}
               muted
               playsInline
+              controls={false}
+              disablePictureInPicture
+              disableRemotePlayback
               preload="auto"
               style={{ opacity: videoLayerOpacity }}
               aria-hidden="true"
@@ -252,13 +238,16 @@ export default function App() {
                 className="hero-video"
                 src={videoSrc}
                 muted
-                autoPlay
                 playsInline
+                controls={false}
+                disablePictureInPicture
+                disableRemotePlayback
+                tabIndex={-1}
+                aria-hidden="true"
                 preload="auto"
                 onLoadedMetadata={handleVideoReady}
                 onLoadedData={handleVideoReady}
                 onCanPlay={handleVideoReady}
-                onPlaying={handleVideoPlaying}
               />
             )}
           </div>
