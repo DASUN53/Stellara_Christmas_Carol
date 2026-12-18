@@ -47,6 +47,16 @@ export default function App() {
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [giftOpened, setGiftOpened] = useState<boolean>(false);
   const [burstSignal, setBurstSignal] = useState<number>(0);
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth > 640 : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 641px)');
+    const onChange = () => setIsDesktop(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   const {
     videoSrc,
@@ -126,7 +136,7 @@ export default function App() {
       smoothedProgressRef.current = nextP;
       scrollProgressRef.current = nextP;
 
-      if (Math.abs(nextP - lastStateProgress) > 0.0004) {
+      if (Math.abs(nextP - lastStateProgress) > 0.003) {
         lastStateProgress = nextP;
         setScrollProgress(nextP);
 
@@ -153,8 +163,8 @@ export default function App() {
           mapped * Math.max(0.01, vid.duration - 0.04)
         );
 
-        // Avoid queuing seeks while decoder is still busy on mobile
-        if (!vid.seeking && Math.abs(targetVideoTime - lastVideoTime) > 0.003) {
+        // Cap seek frequency to avoid overwhelming mobile hardware decoders
+        if (!vid.seeking && Math.abs(targetVideoTime - lastVideoTime) > 0.016) {
           vid.currentTime = targetVideoTime;
           if (ambient && ambient.readyState >= 2 && !ambient.seeking) {
             ambient.currentTime = targetVideoTime;
@@ -229,8 +239,8 @@ export default function App() {
 
       <div ref={containerRef} className="cinematic-scroll-track">
         <div className="cinematic-pinned-stage">
-          {/* Synchronized Ambient Backdrop for wide screens */}
-          {videoSrc && (
+          {/* Synchronized Ambient Backdrop for wide screens only */}
+          {videoSrc && isDesktop && (
             <video
               ref={ambientVideoRef}
               className="ambient-backdrop-video"
