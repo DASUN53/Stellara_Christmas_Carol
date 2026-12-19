@@ -163,16 +163,9 @@ export default function App() {
           mapped * Math.max(0.01, vid.duration - 0.04)
         );
         const delta = targetVideoTime - lastVideoTime;
-        const isReversing = delta < 0;
-        const seekThreshold = isReversing ? 0.032 : 0.016;
 
-        // Avoid overwhelming mobile decoders; use fastSeek on large reverse/forward jumps (Safari)
-        if (!vid.seeking && Math.abs(delta) > seekThreshold) {
-          if (Math.abs(delta) > 0.28 && typeof vid.fastSeek === 'function') {
-            vid.fastSeek(targetVideoTime);
-          } else {
-            vid.currentTime = targetVideoTime;
-          }
+        if (!vid.seeking && Math.abs(delta) > 0.02) {
+          vid.currentTime = targetVideoTime;
           if (ambient && ambient.readyState >= 2 && !ambient.seeking) {
             ambient.currentTime = targetVideoTime;
           }
