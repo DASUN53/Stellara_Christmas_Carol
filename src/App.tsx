@@ -127,7 +127,7 @@ export default function App() {
       lastFrameTime = now;
 
       // Frame-rate independent exponential smoothing (silky on 60Hz, 90Hz, 120Hz)
-      const alpha = 1 - Math.exp(-9.5 * dt);
+      const alpha = 1 - Math.exp(-11 * dt);
       const targetP = targetProgressRef.current;
       const currentP = smoothedProgressRef.current;
       const diffP = targetP - currentP;
@@ -162,10 +162,17 @@ export default function App() {
           0.01,
           mapped * Math.max(0.01, vid.duration - 0.04)
         );
+        const delta = targetVideoTime - lastVideoTime;
+        const isReversing = delta < 0;
+        const seekThreshold = isReversing ? 0.032 : 0.016;
 
-        // Cap seek frequency to avoid overwhelming mobile hardware decoders
-        if (!vid.seeking && Math.abs(targetVideoTime - lastVideoTime) > 0.016) {
-          vid.currentTime = targetVideoTime;
+        // Avoid overwhelming mobile decoders; use fastSeek on large reverse/forward jumps (Safari)
+        if (!vid.seeking && Math.abs(delta) > seekThreshold) {
+          if (Math.abs(delta) > 0.28 && typeof vid.fastSeek === 'function') {
+            vid.fastSeek(targetVideoTime);
+          } else {
+            vid.currentTime = targetVideoTime;
+          }
           if (ambient && ambient.readyState >= 2 && !ambient.seeking) {
             ambient.currentTime = targetVideoTime;
           }
